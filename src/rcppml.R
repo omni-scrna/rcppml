@@ -1,6 +1,7 @@
 # Shared helpers for the RcppML entrypoints (pca.R, nmf.R).
 
 RCPPML_MIN <- "1.0.0"   # svd()/pca() and the lanczos/krylov backends start here
+BACKENDS <- c("cpu", "gpu")
 
 load_rcppml <- function() {
   suppressPackageStartupMessages(library(RcppML, quietly = TRUE))
@@ -19,8 +20,6 @@ load_rcppml <- function() {
 # anyway. Refuse instead: a CPU run recorded as a GPU arm is worse than a failed
 # job. Same stance omni-rmt-spca takes on its biwhitening fallback.
 resolve_backend <- function(backend) {
-  if (!backend %in% c("cpu", "gpu"))
-    stop("--backend must be cpu or gpu, got: ", backend, call. = FALSE)
   if (backend == "gpu") {
     if (!RcppML::gpu_available())
       stop("--backend gpu, but RcppML reports no usable GPU. It needs ",
@@ -48,14 +47,6 @@ read_tenx <- function(path) {
   m
 }
 
-log_args <- function(args) {
-  cat(sprintf("Full command: %s\n",
-              paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
-  cat("LOG: command line args\n----------------------------------\n")
-  for (i in seq_along(args)) cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
-  cat("----------------------------------\n")
-}
-
 # Both stages (PCA, CNTFCT) declare the same two outputs. Column names stay
 # PC*-prefixed even for NMF factors so the downstream metrics/validators, which
 # key off that prefix, read either module unchanged.
@@ -65,13 +56,12 @@ write_factors <- function(embedding, loadings, args) {
   cat(sprintf("  embedding: %d x %d, loadings: %d x %d\n",
               nrow(embedding), ncol(embedding), nrow(loadings), ncol(loadings)))
 
-  dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
-  out_e <- output_path(args, "embedding_tsv", "_embedding.tsv")
+  out_e <- args$outputs[["embedding_tsv"]]
   data.table::fwrite(data.frame(cell_id = rownames(embedding), embedding),
                      out_e, sep = "\t", quote = FALSE, row.names = FALSE)
   cat(sprintf("  wrote: %s\n", out_e))
 
-  out_l <- output_path(args, "loadings_tsv", "_loadings.tsv")
+  out_l <- args$outputs[["loadings_tsv"]]
   data.table::fwrite(data.frame(gene_id = rownames(loadings), loadings),
                      out_l, sep = "\t", quote = FALSE, row.names = FALSE)
   cat(sprintf("  wrote: %s\n", out_l))

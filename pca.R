@@ -11,29 +11,28 @@
 #   loadings = u               (genes x k)
 # That is the mirror of the cells-as-rows modules, where u and v swap roles.
 #
-# --solver is handed straight to RcppML's `method` -- it validates and names the
-# accepted set in its own error. The two of interest here:
+# --solver is RcppML's `method`. The two of interest here:
 #   lanczos  unconstrained Lanczos bidiagonalisation
 #   krylov   Krylov-Seeded Projected Refinement, block: all k factors at once
 
 suppressPackageStartupMessages({
   library(Matrix)
   library(data.table)
+  library(obkit)
 })
 
-source("src/common/cli.R")
 source("src/rcppml.R")
 
-p <- arg_parser("PCA module (RcppML)")
-p <- add_base_args(p)                 # --output_dir, --name
-p <- add_stage_args(p, "PCA")         # --normalized_selected_h5
-p <- add_argument(p, "--solver", type = "character",
-                  help = "RcppML method: lanczos, krylov, irlba, randomized, deflation")
-p <- add_argument(p, "--n_components", type = "integer", help = "number of PCs")
-p <- add_argument(p, "--random_seed", type = "integer", help = "seed")
-p <- add_argument(p, "--backend", type = "character", default = "cpu",
-                  help = "compute backend: cpu or gpu")
-args <- parse_args_outputs(p)  # argparser, minus --output id=PATH (api 0.8)
+args <- cli_schema("src/common/schema/PCA.json") |>
+  cli_params(
+    solver = cli_param("character",
+                       choices = c("lanczos", "krylov", "irlba", "randomized", "deflation")),
+    n_components = "integer",
+    random_seed = "integer",
+    backend = cli_param("character", choices = BACKENDS)
+  ) |>
+  cli_outputs("embedding_tsv", "loadings_tsv") |>
+  cli_parse()
 
 run_pca <- function(X, args) {
   fit <- RcppML::svd(X, k = args$n_components, center = TRUE,
@@ -45,7 +44,8 @@ run_pca <- function(X, args) {
 }
 
 main <- function() {
-  log_args(args)
+  print_cmdline()
+  print_args(args)
   load_rcppml()
   args$backend <- resolve_backend(args$backend)   # before the matrix read, not after
   m <- read_tenx(args$normalized_selected_h5)

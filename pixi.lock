@@ -2,7 +2,7 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
@@ -134,6 +134,7 @@ environments:
       - conda: https://prefix.dev/almost-conductor/linux-64/bioconductor-rhdf5lib-1.32.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/almost-conductor/linux-64/bioconductor-sparsearray-1.10.10-hb0f4dca_0.conda
       - conda: https://prefix.dev/almost-conductor/linux-64/r-rcppml-1.0.0-hb0f4dca_0.conda
+      - conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
 packages:
 - conda: https://conda.anaconda.org/bioconda/linux-64/bioconductor-delayedarray-0.36.0-r45h01b2380_0.conda
   sha256: 1f1fd7027ffffebeaca5c416f05d91bcd3a05cf1d043ee347fffbcdde6978c01
@@ -1881,3 +1882,15 @@ packages:
   run_exports: {}
   size: 13519276
   timestamp: 1787223301724
+- conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
+  sha256: 018d2ef1af3da9d67bd244ca0e785b19f6e49127cc27bc4f174ebc3fbcc4e8cc
+  md5: 22f963f7a44590e847be2944c4b0ec02
+  depends:
+  - r-base >=4.0
+  - r-jsonlite
+  - r-argparser
+  - r-base >=4.5,<4.6.0a0
+  license: MIT
+  run_exports: {}
+  size: 53891
+  timestamp: 1796741651263

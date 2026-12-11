@@ -9,12 +9,12 @@ Omnibenchmark **module** wrapping [zdebruine/RcppML](https://github.com/zdebruin
 | `pca` | `RcppML::svd(center = TRUE)` | `lanczos`, `krylov` (also `irlba`, `randomized`, `deflation`) |
 | `nmf` | `RcppML::nmf` | `mse`, `gp`, `nb`, `gamma`, `inverse_gaussian`, `tweedie` |
 
-Both also take `--backend cpu|gpu` (default `cpu`).
+Both also take `--backend cpu|gpu`. Every parameter is required.
 
 ## `--backend`
 
 Maps onto RcppML's `resource`. The module never passes RcppML's own `"auto"`,
-which picks a device from whatever the host happens to have. Default is `cpu`.
+which picks a device from whatever the host happens to have.
 
 `--backend gpu` needs `RcppML_gpu.so` plus a visible CUDA device. The
 `r-rcppml` conda package ships that library (a plain `R CMD INSTALL` /
