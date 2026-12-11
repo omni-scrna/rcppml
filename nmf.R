@@ -8,27 +8,27 @@
 # The d diagonal is folded into the scores so the embedding carries the factor
 # scale, matching what the PCA entrypoint emits.
 #
-# --loss goes straight to RcppML, which validates it: mse (Gaussian) plus the
-# count-aware IRLS losses gp / nb / gamma / inverse_gaussian / tweedie.
+# --loss is RcppML's: mse (Gaussian) plus the count-aware IRLS losses
+# gp / nb / gamma / inverse_gaussian / tweedie.
 
 suppressPackageStartupMessages({
   library(Matrix)
   library(data.table)
+  library(obkit)
 })
 
-source("src/common/cli.R")
 source("src/rcppml.R")
 
-p <- arg_parser("NMF module (RcppML)")
-p <- add_base_args(p)                 # --output_dir, --name
-p <- add_stage_args(p, "PCA")         # --normalized_selected_h5
-p <- add_argument(p, "--n_components", type = "integer", help = "rank k")
-p <- add_argument(p, "--random_seed", type = "integer", help = "seed")
-p <- add_argument(p, "--backend", type = "character", default = "cpu",
-                  help = "compute backend: cpu or gpu")
-p <- add_argument(p, "--loss", type = "character", default = "mse",
-                  help = "mse, gp, nb, gamma, inverse_gaussian or tweedie")
-args <- parse_args_outputs(p)  # argparser, minus --output id=PATH (api 0.8)
+args <- cli_schema("src/common/schema/PCA.json") |>
+  cli_params(
+    n_components = "integer",  # rank k
+    random_seed = "integer",
+    backend = cli_param("character", choices = BACKENDS),
+    loss = cli_param("character",
+                     choices = c("mse", "gp", "nb", "gamma", "inverse_gaussian", "tweedie"))
+  ) |>
+  cli_outputs("embedding_tsv", "loadings_tsv") |>
+  cli_parse()
 
 run_nmf <- function(X, args) {
   # NMF is only defined on non-negative input. Pearson-residual normalisation
@@ -49,7 +49,8 @@ run_nmf <- function(X, args) {
 }
 
 main <- function() {
-  log_args(args)
+  print_cmdline()
+  print_args(args)
   load_rcppml()
   args$backend <- resolve_backend(args$backend)   # before the matrix read, not after
   m <- read_tenx(args$normalized_selected_h5)

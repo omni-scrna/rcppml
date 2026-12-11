@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Env smoke check: everything the entrypoints load, plus the RcppML version gate.
 suppressPackageStartupMessages({
-  library(Matrix); library(HDF5Array); library(argparser)
+  library(Matrix); library(HDF5Array); library(obkit)
   library(data.table); library(jsonlite)
 })
 source("src/rcppml.R")
