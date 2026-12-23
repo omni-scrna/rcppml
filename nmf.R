@@ -23,7 +23,7 @@ args <- cli_schema("src/common/schema/PCA.json") |>
   cli_params(
     n_components = "integer",  # rank k
     random_seed = "integer",
-    backend = cli_param("character", choices = BACKENDS),
+    device = cli_param("character", choices = DEVICES),
     loss = cli_param("character",
                      choices = c("mse", "gp", "nb", "gamma", "inverse_gaussian", "tweedie"))
   ) |>
@@ -42,7 +42,7 @@ run_nmf <- function(X, args) {
   # ~100 lines a job, which buries the stage log.
   fit <- RcppML::nmf(X, k = args$n_components, loss = args$loss,
                      seed = args$random_seed,
-                     resource = args$backend,
+                     resource = args$device,
                      threads = omp_threads(), verbose = FALSE)
   list(embedding = t(fit@d * fit@h),   # d recycles down the k rows of h
        loadings  = fit@w)
@@ -52,7 +52,7 @@ main <- function() {
   print_cmdline()
   print_args(args)
   load_rcppml()
-  args$backend <- resolve_backend(args$backend)   # before the matrix read, not after
+  args$device <- resolve_device(args$device)   # before the matrix read, not after
   m <- read_tenx(args$normalized_selected_h5)
 
   res <- run_nmf(m, args)

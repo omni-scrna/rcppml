@@ -29,7 +29,7 @@ args <- cli_schema("src/common/schema/PCA.json") |>
                        choices = c("lanczos", "krylov", "irlba", "randomized", "deflation")),
     n_components = "integer",
     random_seed = "integer",
-    backend = cli_param("character", choices = BACKENDS)
+    device = cli_param("character", choices = DEVICES)
   ) |>
   cli_outputs("embedding_tsv", "loadings_tsv") |>
   cli_parse()
@@ -37,7 +37,7 @@ args <- cli_schema("src/common/schema/PCA.json") |>
 run_pca <- function(X, args) {
   fit <- RcppML::svd(X, k = args$n_components, center = TRUE,
                      method = args$solver, seed = args$random_seed,
-                     resource = args$backend,
+                     resource = args$device,
                      threads = omp_threads(), verbose = TRUE)
   list(embedding = fit@v %*% diag(fit@d, nrow = length(fit@d)),
        loadings  = fit@u)
@@ -47,7 +47,7 @@ main <- function() {
   print_cmdline()
   print_args(args)
   load_rcppml()
-  args$backend <- resolve_backend(args$backend)   # before the matrix read, not after
+  args$device <- resolve_device(args$device)   # before the matrix read, not after
   m <- read_tenx(args$normalized_selected_h5)
 
   res <- run_pca(m, args)

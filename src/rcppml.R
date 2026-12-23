@@ -1,7 +1,7 @@
 # Shared helpers for the RcppML entrypoints (pca.R, nmf.R).
 
 RCPPML_MIN <- "1.0.0"   # svd()/pca() and the lanczos/krylov backends start here
-BACKENDS <- c("cpu", "gpu")
+DEVICES <- c("cpu", "gpu")
 
 load_rcppml <- function() {
   suppressPackageStartupMessages(library(RcppML, quietly = TRUE))
@@ -12,17 +12,17 @@ load_rcppml <- function() {
   cat(sprintf("LOG: RcppML %s\n", utils::packageVersion("RcppML")))
 }
 
-# --backend maps onto RcppML's `resource`. We never pass its "auto": that picks a
+# --device maps onto RcppML's `resource`. We never pass its "auto": that picks a
 # device from whatever the host happens to have, so the same invocation would
 # mean different things on different machines -- which a benchmark cannot have.
 #
 # RcppML only *warns* when a GPU is requested and missing, then runs on the CPU
 # anyway. Refuse instead: a CPU run recorded as a GPU arm is worse than a failed
 # job. Same stance omni-rmt-spca takes on its biwhitening fallback.
-resolve_backend <- function(backend) {
-  if (backend == "gpu") {
+resolve_device <- function(device) {
+  if (device == "gpu") {
     if (!RcppML::gpu_available())
-      stop("--backend gpu, but RcppML reports no usable GPU. It needs ",
+      stop("--device gpu, but RcppML reports no usable GPU. It needs ",
            "RcppML_gpu", .Platform$dynlib.ext, " plus a visible CUDA device. The ",
            "r-rcppml conda package ships that library; a source build via ",
            "`R CMD INSTALL` does not. See the README.", call. = FALSE)
@@ -31,7 +31,7 @@ resolve_backend <- function(backend) {
       cat(sprintf("LOG: gpu %.0f: %s, %.0f MB total, %.0f MB free\n",
                   info$device[i], info$name[i], info$total_mb[i], info$free_mb[i]))
   }
-  backend
+  device
 }
 
 # OpenMP threads. Snakemake exports OMP_NUM_THREADS = <rule threads>; RcppML's

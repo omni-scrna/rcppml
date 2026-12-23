@@ -13,7 +13,7 @@ trap 'rm -rf "$OUT"' EXIT
 for e in pca nmf; do
   case $e in pca) knob="--solver lanczos" ;; nmf) knob="--loss mse" ;; esac
   Rscript $e.R --normalized_selected_h5 "$H5" $knob \
-    --n_components 10 --random_seed 42 --backend cpu \
+    --n_components 10 --random_seed 42 --device cpu \
     --output embedding_tsv="$OUT/${e}_embedding.tsv" \
     --output loadings_tsv="$OUT/${e}_loadings.tsv"
 done

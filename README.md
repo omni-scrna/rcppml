@@ -9,14 +9,14 @@ Omnibenchmark **module** wrapping [zdebruine/RcppML](https://github.com/zdebruin
 | `pca` | `RcppML::svd(center = TRUE)` | `lanczos`, `krylov` (also `irlba`, `randomized`, `deflation`) |
 | `nmf` | `RcppML::nmf` | `mse`, `gp`, `nb`, `gamma`, `inverse_gaussian`, `tweedie` |
 
-Both also take `--backend cpu|gpu`. Every parameter is required.
+Both also take `--device cpu|gpu`. Every parameter is required.
 
-## `--backend`
+## `--device`
 
 Maps onto RcppML's `resource`. The module never passes RcppML's own `"auto"`,
 which picks a device from whatever the host happens to have.
 
-`--backend gpu` needs `RcppML_gpu.so` plus a visible CUDA device. The
+`--device gpu` needs `RcppML_gpu.so` plus a visible CUDA device. The
 `r-rcppml` conda package ships that library (a plain `R CMD INSTALL` /
 `install_github` build does not, which is why this used to be unusable). RcppML
 itself only *warns* when a GPU is requested and missing, then computes on the
@@ -103,7 +103,7 @@ Add `envs/rcppml.yml` to the plan's `software_environments`, then, under the
           - solver: [lanczos, krylov]
             n_components: 50
             random_seed: 42
-            backend: cpu
+            device: cpu
 ```
 
 The `nmf` entrypoint takes the same single input and emits the same two
